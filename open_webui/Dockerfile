@@ -11,7 +11,7 @@ COPY --chmod=0755 run.sh /usr/local/bin/ha-run.sh
 # it in a loop. Failures during the start period do not count; the first
 # start after an update also runs database migrations and model downloads.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10m --retries=3 \
-    CMD curl --silent --fail "http://localhost:${PORT:-8080}/health" | jq -ne 'input.status == true' || exit 1
+    CMD ["/bin/sh", "-c", "curl --silent --fail \"http://localhost:${PORT:-8080}/health\" | jq -ne 'input.status == true' || exit 1"]
 
 # The upstream WORKDIR and environment are inherited unchanged.
 CMD ["/usr/local/bin/ha-run.sh"]

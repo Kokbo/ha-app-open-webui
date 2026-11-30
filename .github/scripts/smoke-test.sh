@@ -63,7 +63,8 @@ read_key() {
 
 # Supervisor's watchdog restarts a container that Docker marks unhealthy, so
 # the health check needs a start period long enough for slow hardware.
-start_period_ns="$(docker image inspect --format '{{.Config.Healthcheck.StartPeriod}}' "${IMAGE}")"
+# `json` prints the raw nanoseconds; the plain template would print "10m0s".
+start_period_ns="$(docker image inspect --format '{{json .Config.Healthcheck.StartPeriod}}' "${IMAGE}")"
 if [[ ! "${start_period_ns}" =~ ^[0-9]+$ ]] || ((start_period_ns < 300 * 1000000000)); then
     echo "::error::HEALTHCHECK start period is ${start_period_ns}ns; it must be at least 5 minutes"
     exit 1
