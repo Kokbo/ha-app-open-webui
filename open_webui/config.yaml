@@ -3,7 +3,7 @@ name: Open WebUI
 # The app version tracks the Open WebUI release it ships (see the FROM line
 # in the Dockerfile). An app-only fix to the same release gets a suffix,
 # for example "0.13.4-1". Supervisor offers an update whenever it changes.
-# renovate: datasource=docker depName=ghcr.io/open-webui/open-webui
+# renovate: datasource=github-releases depName=open-webui/open-webui
 version: "0.13.4"
 slug: open_webui
 description: >-

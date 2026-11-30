@@ -1,0 +1,94 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "schedule:weekly"
+  ],
+  "platformAutomerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "App version in config.yaml, kept equal to the Open WebUI image tag",
+      "managerFilePatterns": [
+        "/^open_webui/config\\.yaml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\r?\\nversion: \"(?<currentValue>[^\"]+)\""
+      ],
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Open WebUI: Dockerfile image and app version in one PR, checked at any time so the app stays in sync",
+      "matchPackageNames": [
+        "ghcr.io/open-webui/open-webui",
+        "open-webui/open-webui"
+      ],
+      "groupName": "Open WebUI",
+      "schedule": [
+        "at any time"
+      ],
+      "commitMessageTopic": "Open WebUI"
+    },
+    {
+      "description": "GHCR has no release dates, so the 3-day wait sits on the GitHub release that sets the app version. Until it passes, the CI version check fails and blocks the merge",
+      "matchPackageNames": [
+        "open-webui/open-webui"
+      ],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Open WebUI patch releases merge once CI has built and smoke-tested the image",
+      "matchPackageNames": [
+        "ghcr.io/open-webui/open-webui",
+        "open-webui/open-webui"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "A new digest for the same tag would not reach users (the app version stays the same) and may mean the tag was re-published",
+      "matchPackageNames": [
+        "ghcr.io/open-webui/open-webui"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "All GitHub Actions updates in one PR",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions",
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Low-risk GitHub Actions updates merge once CI passes",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "CI lint tools in one PR, reviewed by hand because new rules can fail CI",
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "groupName": "lint tools",
+      "minimumReleaseAge": "3 days"
+    }
+  ]
+}
