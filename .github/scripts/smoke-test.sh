@@ -61,10 +61,34 @@ read_key() {
     docker exec "${NAME}" cat /app/backend/data/.webui_secret_key
 }
 
+# Supervisor's watchdog restarts a container that Docker marks unhealthy, so
+# the health check needs a start period long enough for slow hardware.
+start_period_ns="$(docker image inspect --format '{{.Config.Healthcheck.StartPeriod}}' "${IMAGE}")"
+if [[ ! "${start_period_ns}" =~ ^[0-9]+$ ]] || ((start_period_ns < 300 * 1000000000)); then
+    echo "::error::HEALTHCHECK start period is ${start_period_ns}ns; it must be at least 5 minutes"
+    exit 1
+fi
+echo "HEALTHCHECK start period: $((start_period_ns / 1000000000))s"
+
 echo "Starting ${IMAGE}"
 start
 wait_healthy
 echo "Healthy after ${SECONDS}s"
+
+# The app answering is not enough: Docker's own health check must pass too,
+# because that is what Supervisor's watchdog acts on.
+deadline=$((SECONDS + 120))
+while true; do
+    health="$(docker inspect --format '{{.State.Health.Status}}' "${NAME}")"
+    [[ "${health}" == "healthy" ]] && break
+    if ((SECONDS > deadline)); then
+        echo "::error::Docker health status did not become healthy"
+        docker inspect --format '{{json .State.Health}}' "${NAME}"
+        exit 1
+    fi
+    sleep 5
+done
+echo "Docker health status: healthy"
 
 logs="$(docker logs "${NAME}" 2>&1)"
 for expected in "Log level: INFO" "Set environment variable SMOKE_TEST_SECRET" "Set environment variable ENABLE_SIGNUP"; do
