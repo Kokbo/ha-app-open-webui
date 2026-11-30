@@ -1,0 +1,87 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install linters
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/lint"
+          "${RUNNER_TEMP}/lint/bin/pip" install --disable-pip-version-check \
+            --requirement .github/requirements-lint.txt
+          echo "${RUNNER_TEMP}/lint/bin" >> "${GITHUB_PATH}"
+
+      # actionlint also runs shellcheck on every `run:` block.
+      - name: actionlint
+        run: actionlint
+
+      - name: shellcheck
+        run: git ls-files -z '*.sh' | xargs -0 --no-run-if-empty shellcheck --enable=all
+
+      - name: hadolint
+        run: git ls-files -z '*Dockerfile' | xargs -0 --no-run-if-empty hadolint
+
+      - name: yamllint
+        run: yamllint --strict .
+
+      - name: App version matches the Open WebUI image
+        run: .github/scripts/check-version.sh
+
+  app-config:
+    name: App config
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint app config
+        uses: frenck/action-addon-linter@d51677290aef26cdfc835271dd3c7343ce502809 # v2.21.2
+        with:
+          path: ./open_webui
+
+  build:
+    name: Build and smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Home Assistant builds the same Dockerfile on the device; amd64 is
+      # enough to catch a broken image or start script.
+      - name: Build image
+        run: docker build --tag open-webui-app:ci open_webui
+
+      - name: Smoke test
+        run: .github/scripts/smoke-test.sh open-webui-app:ci
