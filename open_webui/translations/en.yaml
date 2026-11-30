@@ -1,0 +1,19 @@
+---
+configuration:
+  log_level:
+    name: Log level
+    description: >-
+      How much Open WebUI writes to the app log.
+  ollama_base_url:
+    name: Ollama URL
+    description: >-
+      Address of an Ollama server, for example http://192.168.1.10:11434.
+      Leave empty to configure connections in Open WebUI itself.
+  env_vars:
+    name: Environment variables
+    description: >-
+      Extra Open WebUI environment variables as name/value pairs. They are
+      applied last and override the options above. Many settings only apply
+      on first start; see the Documentation tab.
+network:
+  8080/tcp: Web interface
