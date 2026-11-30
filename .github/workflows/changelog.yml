@@ -1,0 +1,35 @@
+---
+name: Changelog
+
+on:
+  push:
+    branches: [main]
+    paths: [open_webui/config.yaml]
+
+permissions: {}
+
+# Two merges in a row must not race each other's push to main.
+concurrency:
+  group: changelog
+  cancel-in-progress: false
+
+jobs:
+  changelog:
+    name: Add entry after Renovate update
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      # This job pushes the changelog commit with git, so it keeps the token.
+      - name: Check out # zizmor: ignore[artipacked]
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Update changelog
+        run: .github/scripts/update-changelog.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.sha }}
