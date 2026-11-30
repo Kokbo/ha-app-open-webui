@@ -30,8 +30,7 @@ this app:
 - keeps the secret key in the data folder, so logins survive updates;
 - never writes option values (API keys) to the log;
 - runs on the internal app network instead of the host network;
-- adds a health watchdog, cold backups and excludes model caches from
-  backups;
+- uses cold backups and excludes model caches from backups;
 - uses the current Supervisor config (`app_config` mapping, no
   `build.yaml`).
 
