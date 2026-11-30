@@ -1,0 +1,64 @@
+---
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [open_webui/config.yaml]
+  # Publishes the current version if it has no release yet, for example the
+  # first release or after a failed run.
+  workflow_dispatch:
+
+permissions: {}
+
+# Two merges in a row must not race each other's push to main or create
+# the same release twice.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  changelog:
+    name: Add entry after Renovate update
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      # This job pushes the changelog commit with git, so it keeps the token.
+      - name: Check out # zizmor: ignore[artipacked]
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Update changelog
+        run: .github/scripts/update-changelog.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.sha }}
+
+  # Runs after the changelog job so the release notes include the new entry.
+  # A push made with GITHUB_TOKEN starts no workflows, which is why this is
+  # a job here and not a workflow triggered by the changelog commit.
+  release:
+    name: Publish GitHub release
+    needs: changelog
+    if: ${{ !cancelled() && (needs.changelog.result == 'success' || needs.changelog.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # The newest main, including a changelog commit pushed by the job above.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Create release
+        run: .github/scripts/create-release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
