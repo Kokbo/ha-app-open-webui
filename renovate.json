@@ -40,6 +40,13 @@
       "minimumReleaseAge": "3 days"
     },
     {
+      "description": "The app version may carry an app-only suffix (0.13.5-1). Compare it as a build number, so 0.13.5 is never offered as an update to 0.13.5-1 and 0.13.6 still is",
+      "matchPackageNames": [
+        "open-webui/open-webui"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-(?<build>\\d+))?$"
+    },
+    {
       "description": "Open WebUI patch releases merge once CI has built and smoke-tested the image",
       "matchPackageNames": [
         "ghcr.io/open-webui/open-webui",
