@@ -103,19 +103,6 @@ or add a **Webpage** dashboard that points to
 the browser blocks an embedded `http://` page; put Open WebUI behind the
 same HTTPS reverse proxy, or open it in its own tab.
 
-## Moving from lindehoff/addon-open-webui
-
-This app keeps its data in the same layout, so you can copy it over:
-
-1. Stop both apps.
-2. Copy the contents of `/addon_configs/<id>_open-webui` into
-   `/addon_configs/<id>_open_webui`.
-3. Start this app. Remove `port` from your settings; use the **Network**
-   section instead. `env_vars` entries carry over unchanged.
-
-The old app kept its secret key inside the container, so you need to sign in
-once after the move.
-
 ## Support
 
 - [Open WebUI documentation](https://docs.openwebui.com/)

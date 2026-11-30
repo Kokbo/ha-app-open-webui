@@ -47,11 +47,9 @@ old. CI builds and starts the image for every update; patch releases then
 merge automatically, while minor releases wait for review. A workflow adds
 the changelog entry after each update.
 
-## Differences from lindehoff/addon-open-webui
+## Features
 
-Compared with
-[lindehoff/addon-open-webui](https://github.com/lindehoff/addon-open-webui),
-this app:
+This app:
 
 - keeps the secret key in the data folder, so logins survive updates;
 - never writes option values (API keys) to the log;
