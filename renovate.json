@@ -47,12 +47,13 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-(?<build>\\d+))?$"
     },
     {
-      "description": "Open WebUI patch releases merge once CI has built and smoke-tested the image",
+      "description": "Open WebUI minor and patch releases merge once CI has built and smoke-tested the image; major releases wait for review",
       "matchPackageNames": [
         "ghcr.io/open-webui/open-webui",
         "open-webui/open-webui"
       ],
       "matchUpdateTypes": [
+        "minor",
         "patch"
       ],
       "automerge": true

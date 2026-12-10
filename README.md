@@ -43,9 +43,10 @@ Assistant builds it on your device. The app version in
 release, so an update in Home Assistant is an update of Open WebUI.
 
 New Open WebUI releases are picked up by Renovate once they are three days
-old. CI builds and starts the image for every update; patch releases then
-merge automatically, while minor releases wait for review. A workflow adds
-the changelog entry after each update.
+old. CI builds and starts the image for every update; minor and patch
+releases then merge automatically, while a major release waits for review.
+After each update a workflow adds the changelog entry and publishes a
+matching GitHub release.
 
 ## Features
 
