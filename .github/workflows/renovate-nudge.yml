@@ -1,0 +1,44 @@
+---
+name: Renovate nudge
+
+# Mend decides how often its hosted Renovate processes this repository, and
+# that has been as rarely as weekly. Renovate only opens, updates and
+# automerges PRs when it runs, so this workflow asks for a run:
+#   - every 6 hours, so new Open WebUI releases are picked up and the
+#     config.yaml version is added once the 3-day wait has passed;
+#   - when CI finishes on a Renovate branch, so a green PR merges promptly.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  # Runs in the context of the default branch and never checks out or runs
+  # code from the triggering branch; it only edits the dashboard issue.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [CI]
+    types: [completed]
+    branches: ["renovate/**"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: renovate-nudge
+  cancel-in-progress: false
+
+jobs:
+  nudge:
+    name: Request a Renovate run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tick the dashboard's run-again checkbox
+        run: .github/scripts/nudge-renovate.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
