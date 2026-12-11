@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0
+
+- Open WebUI [v0.14.0](https://github.com/open-webui/open-webui/releases/tag/v0.14.0) (#13).
+
 ## 0.13.5-1
 
 - Fix a restart loop on slower hardware: the health check now allows
