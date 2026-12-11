@@ -4,7 +4,7 @@ name: Open WebUI
 # in the Dockerfile). An app-only fix to the same release gets a suffix,
 # for example "0.13.4-1". Supervisor offers an update whenever it changes.
 # renovate: datasource=github-releases depName=open-webui/open-webui
-version: "0.13.5-1"
+version: "0.14.0"
 slug: open_webui
 description: >-
   Self-hosted AI chat interface for Ollama and OpenAI-compatible APIs
