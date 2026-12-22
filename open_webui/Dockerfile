@@ -1,7 +1,7 @@
 # Open WebUI publishes multi-arch images (amd64, arm64), so the app extends
 # the official image instead of rebuilding it. The tag and the index digest
 # move together; keep the tag equal to `version` in config.yaml.
-FROM ghcr.io/open-webui/open-webui:v0.14.0@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10
+FROM ghcr.io/open-webui/open-webui:v0.14.3@sha256:49abb55aed2a250949a39c37078a997b8ab3df6a4dee1affc3e52f706349d076
 
 COPY --chmod=0755 run.sh /usr/local/bin/ha-run.sh
 
