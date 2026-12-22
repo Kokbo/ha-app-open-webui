@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.3
+
+- Open WebUI [v0.14.3](https://github.com/open-webui/open-webui/releases/tag/v0.14.3) (#18).
+
 ## 0.14.0
 
 - Open WebUI [v0.14.0](https://github.com/open-webui/open-webui/releases/tag/v0.14.0) (#13).
